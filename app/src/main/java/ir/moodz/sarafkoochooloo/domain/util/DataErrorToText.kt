@@ -1,7 +1,7 @@
 package ir.moodz.sarafkoochooloo.domain.util
 
 import ir.moodz.sarafkoochooloo.R
-import ir.moodz.sarafkoochooloo.presentation.util.UiText
+import ir.moodz.sarafkoochooloo.domain.util.UiText
 
 fun DataError.asUiText(): UiText{
     return when(this){

@@ -2,6 +2,7 @@
 
 package ir.moodz.sarafkoochooloo.presentation.currency.component
 
+import android.content.res.Configuration
 import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
@@ -379,7 +380,7 @@ private fun ChartCanvas(
 }
 
 @Preview(
-//    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
     showSystemUi = true,
     showBackground = true
 )
