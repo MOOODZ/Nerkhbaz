@@ -12,12 +12,12 @@ plugins {
 
 android {
     namespace = "ir.moodz.sarafkoochooloo"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "ir.moodz.sarafkoochooloo"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 12
         versionName = "1.0.8"
 
