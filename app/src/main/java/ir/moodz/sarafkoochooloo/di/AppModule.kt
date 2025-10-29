@@ -8,7 +8,7 @@ import ir.moodz.sarafkoochooloo.navigation.Navigator
 import ir.moodz.sarafkoochooloo.presentation.currency.CurrencyViewModel
 import kotlinx.coroutines.CoroutineScope
 import org.koin.android.ext.koin.androidApplication
-import org.koin.androidx.viewmodel.dsl.viewModelOf
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val appModule = module {
