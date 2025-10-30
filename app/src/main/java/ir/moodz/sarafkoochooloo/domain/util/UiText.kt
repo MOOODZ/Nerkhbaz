@@ -1,4 +1,4 @@
-package ir.moodz.sarafkoochooloo.presentation.util
+package ir.moodz.sarafkoochooloo.domain.util
 
 import android.content.Context
 import androidx.annotation.StringRes

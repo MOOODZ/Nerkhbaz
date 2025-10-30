@@ -1,4 +1,5 @@
 import com.android.build.gradle.internal.cxx.configure.gradleLocalProperties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
 plugins {
@@ -8,18 +9,19 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.kotzilla)
 }
 
 android {
     namespace = "ir.moodz.sarafkoochooloo"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "ir.moodz.sarafkoochooloo"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 12
-        versionName = "1.0.8"
+        targetSdk = 36
+        versionCode = 13
+        versionName = "1.0.9"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -58,13 +60,20 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    kotlinOptions {
-        jvmTarget = "11"
+    kotlin {
+        compilerOptions {
+            jvmTarget = JvmTarget.JVM_11
+            freeCompilerArgs = listOf("-XXLanguage:+PropertyParamAnnotationDefaultTargetMode")
+        }
     }
     buildFeatures {
         compose = true
         buildConfig = true
     }
+
+//    kotzilla {
+//        composeInstrumentation = true
+//    }
 }
 
 room {
@@ -112,6 +121,7 @@ dependencies {
     // Timber
     implementation(libs.timber)
 
-
+    // Kotzilla
+    implementation(libs.kotzilla.sdk.compose)
 
 }

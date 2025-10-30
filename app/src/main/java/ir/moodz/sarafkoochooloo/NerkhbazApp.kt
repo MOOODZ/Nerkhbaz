@@ -1,6 +1,7 @@
 package ir.moodz.sarafkoochooloo
 
 import android.app.Application
+import io.kotzilla.sdk.analytics.koin.analytics
 import ir.moodz.sarafkoochooloo.di.appModule
 import ir.moodz.sarafkoochooloo.di.dataSourceModule
 import ir.moodz.sarafkoochooloo.di.databaseModule
@@ -25,6 +26,7 @@ class NerkhbazApp : Application() {
         startKoin {
             androidContext(this@NerkhbazApp)
             androidLogger()
+            analytics()
             modules(
                 appModule,
                 dataSourceModule,

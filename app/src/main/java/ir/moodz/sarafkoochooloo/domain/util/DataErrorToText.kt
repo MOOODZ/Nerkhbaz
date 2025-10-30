@@ -1,7 +1,7 @@
 package ir.moodz.sarafkoochooloo.domain.util
 
 import ir.moodz.sarafkoochooloo.R
-import ir.moodz.sarafkoochooloo.presentation.util.UiText
+import ir.moodz.sarafkoochooloo.domain.util.UiText
 
 fun DataError.asUiText(): UiText{
     return when(this){
@@ -25,6 +25,12 @@ fun DataError.asUiText(): UiText{
         )
         DataError.Network.SERIALIZATION -> UiText.StringResource(
             R.string.error_serialization
+        )
+        DataError.Network.CONNECT_TIMEOUT -> UiText.StringResource(
+            R.string.error_connect_timeout
+        )
+        DataError.Network.NOT_FOUND -> UiText.StringResource(
+            R.string.error_not_found
         )
         else -> UiText.StringResource(R.string.error_unknown)
     }

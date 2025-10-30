@@ -5,5 +5,5 @@ typealias Month = Int
 data class Currency(
     val info: CurrencyInfo,
     val currentPrice: Int,
-    val updatedDate: Pair<Month, Day>,
+    val date: Pair<Month, Day>,
 )
