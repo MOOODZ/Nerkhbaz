@@ -9,7 +9,7 @@ data class CurrencyEntity(
     val id: Int,
     @PrimaryKey(autoGenerate = false)
     val title: String,
-    val currentPrice: Int,
+    val currentPrice: Long,
     val updatedTime: String,
     val type: CurrencyType
 )

@@ -1,9 +1,10 @@
 package ir.moodz.sarafkoochooloo.domain.model.currency
 
-typealias Day = Int
-typealias Month = Int
+import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyInfo
+
+
 data class Currency(
     val info: CurrencyInfo,
-    val currentPrice: Int,
-    val date: Pair<Month, Day>,
+    val price: Long,
+    val date: String
 )

@@ -1,6 +1,6 @@
 package ir.moodz.sarafkoochooloo.presentation.currency
 
-import ir.moodz.sarafkoochooloo.domain.model.currency.Currency
+import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyUi
 
 sealed interface CurrencyAction {
     data object OnPullDownRefresh : CurrencyAction
@@ -11,7 +11,7 @@ sealed interface CurrencyAction {
     data class OnStartingCurrencyAmountChange(val amount: String) : CurrencyAction
     data object OnToggleStartingCurrencyModal : CurrencyAction
     data object OnToggleDestinationCurrencyModal : CurrencyAction
-    data class OnCurrencyChartClick(val currency: Currency) : CurrencyAction
+    data class OnCurrencyChartClick(val currency: CurrencyUi) : CurrencyAction
     data object OnToggleChartModalDismiss : CurrencyAction
     data object OnToggleCurrencySourceInfoModal : CurrencyAction
 }

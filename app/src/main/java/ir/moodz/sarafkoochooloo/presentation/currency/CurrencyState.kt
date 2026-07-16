@@ -1,28 +1,27 @@
 package ir.moodz.sarafkoochooloo.presentation.currency
 
-import androidx.compose.foundation.lazy.LazyListState
-import ir.moodz.sarafkoochooloo.domain.model.currency.Currency
-import ir.moodz.sarafkoochooloo.domain.model.currency.CurrencyDetail
-import ir.moodz.sarafkoochooloo.domain.model.currency.CurrencyInfo
+import androidx.compose.runtime.Stable
+import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyInfo
+import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyUi
 
+@Stable
 data class CurrencyState(
-    val currencies: List<Currency> = emptyList(),
-    val currenciesWithToman: List<Currency> = emptyList(),
+    val currencies: List<CurrencyUi> = emptyList(),
+    val currenciesWithToman: List<CurrencyUi> = emptyList(),
     val currencyIds: List<Int> = emptyList(),
     val isLoading: Boolean = false,
-    val lazyListState: LazyListState = LazyListState(),
-    val isScrollingDown: Boolean = false,
     val isConvertCurrencyModalVisible: Boolean = false,
-    val startingCurrencyId: Int = CurrencyInfo.UnitedStatesDollar.id,
-    val targetCurrencyId: Int = CurrencyInfo.IranToman.id,
+    val startingCurrencyId: Int = CurrencyInfo.USD.id,
+    val targetCurrencyId: Int = CurrencyInfo.TOMAN.id,
     val startingCurrencyAmount: String = "",
     val destinationCurrencyAmount: String = "",
     val isStartingCurrencyModalVisible: Boolean = false,
     val isDestinationCurrencyModalVisible: Boolean = false,
-    val selectedCurrencyDays: List<CurrencyDetail> = emptyList(),
+    val selectedCurrencyDays: List<CurrencyUi> = emptyList(),
+    val selectedChartCurrencies: List<CurrencyUi> = emptyList(),
     val isChartLoading: Boolean = false,
     val isChartModalVisible: Boolean = false,
-    val selectedDetailCurrency: Currency? = null,
+    val selectedDetailCurrency: CurrencyUi? = null,
     val isAppNeedToUpdate: Boolean = false,
     val updateUrl: String = "",
     val isSourceModalVisible: Boolean = false,

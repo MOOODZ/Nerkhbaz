@@ -41,6 +41,8 @@
     <string name="eur">یورو</string>
     <string name="mesghal">هر مثقال طلا</string>
     <string name="gerami_24">طلای 24 عیار</string>
+    <string name="frank_swiss">فرانک سوییس</string>
+    <string name="turk_manat">منات ترکمنستان</string>
 
     <string name="no_item_found">آیتمی وجود ندارد</string>
     <string name="toman">%s تومان</string>
@@ -69,5 +71,8 @@
     <string name="error_connect_timeout">پایان محدودیت زمانی در اتصال با وب سرویس</string>
     <string name="error_not_found">سرویس مورد نظر یافت نشد</string>
     <string name="price_in_last_thirty_days">قیمت در 30 روز گذشته</string>
+    <string name="second_hand_gold">طلای دست دوم</string>
+    <string name="silver_999">نقره گرمی</string>
+    <string name="no_recod_found">جزییات قیمت یافت نشد</string>
 
 </resources>

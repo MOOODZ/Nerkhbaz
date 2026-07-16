@@ -3,21 +3,25 @@
 package ir.moodz.sarafkoochooloo.presentation.currency
 
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.snapshotFlow
 import androidx.core.text.isDigitsOnly
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ir.moodz.sarafkoochooloo.BuildConfig
+import ir.moodz.sarafkoochooloo.R
+import ir.moodz.sarafkoochooloo.domain.mapper.DateMapper
 import ir.moodz.sarafkoochooloo.domain.model.currency.Currency
-import ir.moodz.sarafkoochooloo.domain.model.currency.CurrencyInfo
+import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyInfo
 import ir.moodz.sarafkoochooloo.domain.remote.RemoteDataSource
 import ir.moodz.sarafkoochooloo.domain.repository.CurrenciesRepository
 import ir.moodz.sarafkoochooloo.domain.util.CurrencyConverter
+import ir.moodz.sarafkoochooloo.domain.util.UiText
 import ir.moodz.sarafkoochooloo.domain.util.asUiText
 import ir.moodz.sarafkoochooloo.domain.util.onError
 import ir.moodz.sarafkoochooloo.domain.util.onSuccess
 import ir.moodz.sarafkoochooloo.navigation.Destination
 import ir.moodz.sarafkoochooloo.navigation.Navigator
+import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyUi
+import ir.moodz.sarafkoochooloo.presentation.currency.model.asUi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +33,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import timber.log.Timber
 
 class CurrencyViewModel(
     private val repository: CurrenciesRepository,
@@ -52,7 +55,6 @@ class CurrencyViewModel(
                 checkAppVersionValidationForUpdate()
                 getMainCurrencies()
                 getCurrenciesWithToman()
-                updateScrollingDownBehavior()
                 hasLoadedInitialData = true
             }
         }
@@ -123,6 +125,7 @@ class CurrencyViewModel(
                     it.copy(
                         isChartModalVisible = false,
                         selectedCurrencyDays = emptyList(),
+                        selectedChartCurrencies = emptyList(),
                         selectedDetailCurrency = null
                     )
                 }
@@ -154,15 +157,40 @@ class CurrencyViewModel(
     private fun getMainCurrencies() {
         repository.getCurrencies()
             .onEach { currencies ->
-                _state.update { it.copy(currencies = currencies) }
+                _state.update { currencyState ->
+                    currencyState.copy(
+                        currencies = currencies
+                            .map { it.asUi() }
+//                            .sortedBy { it.info.id }
+                    )
+                }
             }.launchIn(viewModelScope)
     }
 
     private fun getCurrenciesWithToman() {
-        repository.getCurrenciesWithToman()
-            .onEach { currenciesWithToman ->
-                _state.update {
-                    it.copy(
+        repository.getCurrencies()
+            .onEach { currencies ->
+                // Added Toman as our default currency in order to convert
+                // with different sorting for converting
+                val currenciesWithToman = currencies.toMutableList()
+                    .apply {
+                       add(
+                            Currency(
+                                info = CurrencyInfo.TOMAN,
+                                price = 1,
+                                date = ""
+                            )
+                        )
+                        sortedWith(
+                            compareByDescending<Currency> { it.info.type }
+                                .thenBy { it.info.id }
+                        )
+                    }
+                    .map { it.asUi() }
+                    .toList()
+
+                _state.update { currencyState ->
+                    currencyState.copy(
                         currenciesWithToman = currenciesWithToman,
                         currencyIds = currenciesWithToman.map { it.info.id }
                     )
@@ -171,7 +199,7 @@ class CurrencyViewModel(
             .launchIn(viewModelScope)
     }
 
-    private fun getCurrenciesByDays(currency: Currency) {
+    private fun getCurrenciesByDays(currency: CurrencyUi) {
         chartScope?.cancel()
         chartScope = viewModelScope.launch {
             _state.update {
@@ -181,15 +209,36 @@ class CurrencyViewModel(
                     selectedDetailCurrency = currency
                 )
             }
-            repository.getCurrenciesByDays(currency.info.title)
+            repository.getCurrenciesByDays(currency.info.name)
                 .onSuccess { result ->
-                    _state.update {
-                        it.copy(
-                            isChartLoading = false,
-                            selectedCurrencyDays = result
-                        )
+                    if (result.isNotEmpty()) {
+                        val chartCurrencies = result
+                            .reversed()
+                            .takeLast(5)
+                            .map {
+                                CurrencyUi(
+                                    info = it.info,
+                                    price = it.price,
+                                    date = DateMapper.removeYear(it.date)
+                                )
+                            }
+                        _state.update { currencyState ->
+                            currencyState.copy(
+                                isChartLoading = false,
+                                selectedCurrencyDays = result.map { it.asUi() },
+                                selectedChartCurrencies = chartCurrencies
+                            )
+                        }
+                    } else {
+                        _state.update {
+                            it.copy(
+                                isChartLoading = false,
+                                isChartModalVisible = false,
+                                selectedDetailCurrency = null
+                            )
+                        }
+                        _events.send(CurrencyEvent.Error(message = UiText.StringResource(R.string.no_recod_found)))
                     }
-                    Timber.tag("CHART_DATA").d(result.toString())
                 }
                 .onError { error ->
                     _state.update {
@@ -206,8 +255,8 @@ class CurrencyViewModel(
     private fun clearDestinationCurrencyModalState() {
         _state.update {
             it.copy(
-                startingCurrencyId = CurrencyInfo.UnitedStatesDollar.id,
-                targetCurrencyId = CurrencyInfo.IranToman.id,
+                startingCurrencyId = CurrencyInfo.USD.id,
+                targetCurrencyId = CurrencyInfo.TOMAN.id,
                 startingCurrencyAmount = "",
                 destinationCurrencyAmount = ""
             )
@@ -237,10 +286,10 @@ class CurrencyViewModel(
         }
 
         val startingCurrencyRate = state.value.currenciesWithToman
-            .find { it.info.id == state.value.startingCurrencyId }?.currentPrice?.toLong() ?: return
+            .find { it.info.id == state.value.startingCurrencyId }?.price ?: return
 
         val targetCurrencyRate = state.value.currenciesWithToman
-            .find { it.info.id == state.value.targetCurrencyId }?.currentPrice?.toLong() ?: return
+            .find { it.info.id == state.value.targetCurrencyId }?.price ?: return
 
         val calculatedAmount =
             CurrencyConverter.calculate(
@@ -283,30 +332,5 @@ class CurrencyViewModel(
                     _events.send(CurrencyEvent.Error(message = error.asUiText()))
                 }
         }
-    }
-
-    private fun updateScrollingDownBehavior() {
-
-        var previousIndex = 0
-        var previousScrollOffset = 0
-
-        snapshotFlow {
-            Pair(
-                state.value.lazyListState.firstVisibleItemIndex,
-                state.value.lazyListState.firstVisibleItemScrollOffset
-            )
-        }.onEach { (currentIndex, currentScrollOffset) ->
-            val isScrollingDown = when {
-                currentIndex > previousIndex -> true
-                currentIndex < previousIndex -> false
-                else -> currentScrollOffset > previousScrollOffset
-            }
-
-            _state.update { it.copy(isScrollingDown = isScrollingDown) }
-
-            previousIndex = currentIndex
-            previousScrollOffset = currentScrollOffset
-
-        }.launchIn(viewModelScope)
     }
 }

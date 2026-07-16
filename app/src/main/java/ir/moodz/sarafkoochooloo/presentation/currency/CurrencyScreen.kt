@@ -13,11 +13,11 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContent
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
@@ -41,9 +41,13 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -57,43 +61,27 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.moodz.sarafkoochooloo.R
 import ir.moodz.sarafkoochooloo.domain.model.currency.Currency
-import ir.moodz.sarafkoochooloo.domain.model.currency.CurrencyInfo
+import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyInfo
 import ir.moodz.sarafkoochooloo.presentation.currency.component.ChartModal
 import ir.moodz.sarafkoochooloo.presentation.currency.component.ConvertModal
 import ir.moodz.sarafkoochooloo.presentation.currency.component.CurrencyItem
 import ir.moodz.sarafkoochooloo.presentation.currency.component.SourceModal
 import ir.moodz.sarafkoochooloo.presentation.currency.component.UpdateModal
+import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyUi
 import ir.moodz.sarafkoochooloo.presentation.util.ObserveAsEvents
 import ir.moodz.sarafkoochooloo.theme.NerkhbazTheme
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun CurrencyRoot(
-    viewModel: CurrencyViewModel = koinViewModel()
-) {
+fun CurrencyRoot() {
+    val viewModel: CurrencyViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
-
-    CurrencyScreen(
-        state = state,
-        event = viewModel.events,
-        onAction = viewModel::onAction
-    )
-}
-
-@Composable
-fun CurrencyScreen(
-    state: CurrencyState,
-    event: Flow<CurrencyEvent>,
-    onAction: (CurrencyAction) -> Unit,
-) {
-    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
-    ObserveAsEvents(event) { event ->
+    ObserveAsEvents(viewModel.events) { event ->
         when (event) {
             is CurrencyEvent.Error -> {
                 scope.launch {
@@ -107,10 +95,33 @@ fun CurrencyScreen(
         }
     }
 
-    val convertCurrencySheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true
+    val openAppUpdateIntent = remember(state.updateUrl) {
+        Intent(Intent.ACTION_VIEW, state.updateUrl.toUri())
+    }
+    val openCurrencySourceIntent  = remember {
+        Intent(Intent.ACTION_VIEW, "https://www.tgju.org".toUri())
+    }
+    CurrencyScreen(
+        state = state,
+        snackbarHostState = snackbarHostState,
+        onForceUpdateClick = { context.startActivity(openAppUpdateIntent) },
+        onCurrencySourceLinkClick = { context.startActivity(openCurrencySourceIntent) },
+        onAction = viewModel::onAction
     )
+}
+
+@Composable
+fun CurrencyScreen(
+    state: CurrencyState,
+    snackbarHostState: SnackbarHostState,
+    onForceUpdateClick: () -> Unit,
+    onCurrencySourceLinkClick: () -> Unit,
+    onAction: (CurrencyAction) -> Unit,
+) {
     if (state.isConvertCurrencyModalVisible) {
+        val convertCurrencySheetState = rememberModalBottomSheetState(
+            skipPartiallyExpanded = true
+        )
         ConvertModal(
             onDismiss = { onAction(CurrencyAction.OnToggleConvertCurrencyModal) },
             sheetState = convertCurrencySheetState,
@@ -127,37 +138,47 @@ fun CurrencyScreen(
             sheetState = currencyChartSheetState,
             onDismiss = { onAction(CurrencyAction.OnToggleChartModalDismiss) },
             currencies = state.selectedCurrencyDays,
+            chartCurrencies = state.selectedChartCurrencies,
             selectedCurrency = state.selectedDetailCurrency,
             isLoading = state.isLoading
         )
     }
 
-    val openAppUpdateIntent = Intent(
-        Intent.ACTION_VIEW,
-        state.updateUrl.toUri()
-    )
     if (state.isAppNeedToUpdate) {
         UpdateModal(
             onDismiss = { /*Force Update can not be dismissed */ },
-            onUpdateClick = {
-                context.startActivity(openAppUpdateIntent)
-            }
+            onUpdateClick = onForceUpdateClick
         )
     }
 
-    val openCurrencySourceIntent = Intent(
-        Intent.ACTION_VIEW,
-        "https://www.tasnimnews.com/fa/currency".toUri()
-    )
     if (state.isSourceModalVisible){
         SourceModal(
-            onDismiss = {
-                onAction(CurrencyAction.OnToggleCurrencySourceInfoModal)
-            },
-            onSiteViewClick = {
-                context.startActivity(openCurrencySourceIntent)
-            }
+            onDismiss = { onAction(CurrencyAction.OnToggleCurrencySourceInfoModal) },
+            onSiteViewClick = onCurrencySourceLinkClick
         )
+    }
+
+    var isScrollingDown by remember { mutableStateOf(false) }
+    val lazyListState = rememberLazyListState()
+    LaunchedEffect(lazyListState) {
+        var previousIndex = 0
+        var previousOffset = 0
+
+        snapshotFlow {
+            lazyListState.firstVisibleItemIndex to
+                    lazyListState.firstVisibleItemScrollOffset
+        }.collect { (index, offset) ->
+
+            val scrollingDown = when {
+                index > previousIndex -> true
+                index < previousIndex -> false
+                else -> offset > previousOffset
+            }
+
+            isScrollingDown = scrollingDown
+            previousIndex = index
+            previousOffset = offset
+        }
     }
 
     val topAppBarState = rememberTopAppBarState()
@@ -187,7 +208,7 @@ fun CurrencyScreen(
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Text(
-                            text = stringResource(R.string.precise),
+                            text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.headlineLarge
                         )
                         Text(
@@ -217,7 +238,7 @@ fun CurrencyScreen(
                 onRefresh = { onAction(CurrencyAction.OnPullDownRefresh) }
             ) {
                 LazyColumn(
-                    state = state.lazyListState,
+                    state = lazyListState,
                     contentPadding = innerPadding,
                     modifier = Modifier
                         .fillMaxSize()
@@ -227,7 +248,7 @@ fun CurrencyScreen(
                 ) {
                     itemsIndexed (
                         items = state.currencies,
-                        key = { _ , currency -> currency.info.title }
+                        key = { _ , currency -> currency.info.name }
                     ) { index , currency ->
                         CurrencyItem(
                             currency = currency,
@@ -245,7 +266,7 @@ fun CurrencyScreen(
         floatingActionButtonPosition = FabPosition.EndOverlay,
         floatingActionButton = {
             AnimatedVisibility(
-                visible = !state.isScrollingDown && state.currencies.isNotEmpty(),
+                visible = !isScrollingDown && state.currencies.isNotEmpty(),
                 enter = fadeIn(),
                 exit = fadeOut()
             ) {
@@ -308,14 +329,16 @@ private fun Preview() {
         CurrencyScreen(
             state = CurrencyState(
                 currencies = listOf(
-                    Currency(
-                        info = CurrencyInfo.UnitedStatesDollar,
-                        currentPrice = 2000000,
-                        date = 12 to 12,
+                    CurrencyUi(
+                        info = CurrencyInfo.USD,
+                        price = 2000000,
+                        date = "",
                     )
                 )
             ),
-            event = flowOf(),
+            onForceUpdateClick = {},
+            onCurrencySourceLinkClick = {},
+            snackbarHostState = remember { SnackbarHostState() },
             onAction = {}
         )
     }

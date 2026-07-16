@@ -1,10 +1,8 @@
-import com.android.build.gradle.internal.cxx.configure.gradleLocalProperties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
@@ -14,14 +12,14 @@ plugins {
 
 android {
     namespace = "ir.moodz.sarafkoochooloo"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "ir.moodz.sarafkoochooloo"
-        minSdk = 24
-        targetSdk = 36
-        versionCode = 13
-        versionName = "1.0.9"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 15
+        versionName = "1.0.11"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -40,13 +38,7 @@ android {
 //                keyPassword = keystoreProperties["BAZAAR-KEY_PASSWORD"] as String
 //            }
 //        }
-        debug {
-            val baseUrl = gradleLocalProperties(rootDir , providers).getProperty("BASE_URL")
-            buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
-        }
         release {
-            val baseUrl = gradleLocalProperties(rootDir , providers).getProperty("BASE_URL")
-            buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -60,20 +52,26 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    kotlin {
-        compilerOptions {
-            jvmTarget = JvmTarget.JVM_11
-            freeCompilerArgs = listOf("-XXLanguage:+PropertyParamAnnotationDefaultTargetMode")
-        }
-    }
+
     buildFeatures {
         compose = true
         buildConfig = true
     }
 
-//    kotzilla {
-//        composeInstrumentation = true
-//    }
+
+}
+
+kotzilla {
+    composeInstrumentation = true
+    displayLogs = true
+}
+
+kotlin {
+    jvmToolchain(17)
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_11
+        freeCompilerArgs = listOf("-XXLanguage:+PropertyParamAnnotationDefaultTargetMode")
+    }
 }
 
 room {

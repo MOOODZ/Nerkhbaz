@@ -5,7 +5,7 @@ import ir.moodz.sarafkoochooloo.domain.model.CheckUpdate
 
 fun CheckUpdateResponseDto.asDomain(): CheckUpdate {
     return CheckUpdate(
-        isUpdatedNeeded = isUpdateAvailable,
-        updateUrl = urlUpdate
+        isUpdatedNeeded = isUpdateNeeded,
+        updateUrl = updateUrl
     )
 }

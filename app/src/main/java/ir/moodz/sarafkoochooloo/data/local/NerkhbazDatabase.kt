@@ -9,7 +9,7 @@ import ir.moodz.sarafkoochooloo.data.local.entity.CurrencyEntity
 
 @Database(
     entities = [CurrencyEntity::class],
-    version = 2
+    version = 3
 )
 @TypeConverters(Converter::class)
 abstract class NerkhbazDatabase : RoomDatabase() {

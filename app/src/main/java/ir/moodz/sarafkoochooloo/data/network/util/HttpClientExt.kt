@@ -47,7 +47,7 @@ suspend inline fun <reified T> responseToResult(response: HttpResponse): Result<
 }
 
 fun constructRoute(route: String): String{
-    val baseUrl = "https://moodz.ir/backend/api/v1/store"
+    val baseUrl = "https://moodz.ir"
     return when{
         route.contains(baseUrl) -> route
         route.startsWith("/") -> baseUrl + route
