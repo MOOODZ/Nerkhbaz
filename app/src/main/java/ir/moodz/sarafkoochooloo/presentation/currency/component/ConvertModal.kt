@@ -75,7 +75,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import ir.moodz.sarafkoochooloo.R
-import ir.moodz.sarafkoochooloo.domain.model.currency.CurrencyInfo
+import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyInfo
 import ir.moodz.sarafkoochooloo.presentation.currency.CurrencyAction
 import ir.moodz.sarafkoochooloo.presentation.currency.CurrencyState
 import ir.moodz.sarafkoochooloo.presentation.util.DigitsNumber
@@ -319,7 +319,7 @@ private fun SelectCurrencyModal(
                             }, content = {
                             Text(
                                 text = stringResource(
-                                    id = CurrencyInfo.fromInt(currency).stringResId
+                                    id = CurrencyInfo.fromId(currency).stringResId
                                 ),
                                 style = if (isSelected) {
                                     MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
@@ -401,7 +401,7 @@ private fun CurrencyBox(
                         ) {
                             Text(
                                 text = stringResource(
-                                    id = CurrencyInfo.fromInt(selectedCurrency).stringResId
+                                    id = CurrencyInfo.fromId(selectedCurrency).stringResId
                                 ),
                                 style = MaterialTheme.typography.bodyMedium
                             )

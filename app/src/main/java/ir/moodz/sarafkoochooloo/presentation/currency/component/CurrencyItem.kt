@@ -26,18 +26,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ir.moodz.sarafkoochooloo.R
 import ir.moodz.sarafkoochooloo.domain.model.currency.Currency
-import ir.moodz.sarafkoochooloo.domain.model.currency.CurrencyInfo
+import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyInfo
+import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyUi
 import ir.moodz.sarafkoochooloo.presentation.util.toThousandSeparator
 import ir.moodz.sarafkoochooloo.theme.NerkhbazTheme
 
 @Composable
 fun CurrencyItem(
     modifier: Modifier = Modifier,
-    currency: Currency,
+    currency: CurrencyUi,
     onClick: () -> Unit
 ) {
     val animatedCurrentPrice by animateIntAsState(
-        targetValue = currency.currentPrice,
+        targetValue = currency.price.toInt(),
         animationSpec = tween(durationMillis = 1000)
     )
     ListItem(
@@ -112,10 +113,10 @@ fun CurrencyItem(
 private fun CurrencyItemPreview() {
     NerkhbazTheme {
         CurrencyItem(
-            currency = Currency(
-                info = CurrencyInfo.UnitedStatesDollar,
-                currentPrice = 5600000,
-                date = Pair(12, 2)
+            currency = CurrencyUi(
+                info = CurrencyInfo.USD,
+                price = 5600000,
+                date = ""
             ),
             onClick = {}
         )

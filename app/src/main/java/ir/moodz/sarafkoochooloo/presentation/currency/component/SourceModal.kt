@@ -83,7 +83,7 @@ fun SourceModal(
                         )
                     ) {
                         Text(
-                            text = stringResource(R.string.tasnim_news),
+                            text = "شبکه اطلاع رسانی طلا, سکه و ارز",
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontSize = 14.sp
                             )
