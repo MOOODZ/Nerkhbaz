@@ -1,6 +1,6 @@
 package ir.moodz.sarafkoochooloo.presentation.currency.mock
 
-import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyInfo
+import ir.moodz.sarafkoochooloo.domain.model.currency.CurrencyInfo
 import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyUi
 
 object Currencies {

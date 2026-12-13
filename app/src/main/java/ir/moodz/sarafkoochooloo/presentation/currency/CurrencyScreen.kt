@@ -4,6 +4,7 @@ package ir.moodz.sarafkoochooloo.presentation.currency
 
 import android.content.Intent
 import android.content.res.Configuration
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -39,7 +40,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,8 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.moodz.sarafkoochooloo.R
-import ir.moodz.sarafkoochooloo.domain.model.currency.Currency
-import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyInfo
+import ir.moodz.sarafkoochooloo.domain.model.currency.CurrencyInfo
 import ir.moodz.sarafkoochooloo.presentation.currency.component.ChartModal
 import ir.moodz.sarafkoochooloo.presentation.currency.component.ConvertModal
 import ir.moodz.sarafkoochooloo.presentation.currency.component.CurrencyItem
@@ -73,6 +72,7 @@ import ir.moodz.sarafkoochooloo.theme.NerkhbazTheme
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
+private const val CURRENCY_SOURCE_URL = "https://www.tgju.org"
 @Composable
 fun CurrencyRoot() {
     val viewModel: CurrencyViewModel = koinViewModel()
@@ -99,7 +99,7 @@ fun CurrencyRoot() {
         Intent(Intent.ACTION_VIEW, state.updateUrl.toUri())
     }
     val openCurrencySourceIntent  = remember {
-        Intent(Intent.ACTION_VIEW, "https://www.tgju.org".toUri())
+        Intent(Intent.ACTION_VIEW, CURRENCY_SOURCE_URL.toUri())
     }
     CurrencyScreen(
         state = state,
@@ -118,6 +118,7 @@ fun CurrencyScreen(
     onCurrencySourceLinkClick: () -> Unit,
     onAction: (CurrencyAction) -> Unit,
 ) {
+    ReportDrawnWhen { state.currencies.isNotEmpty() }
     if (state.isConvertCurrencyModalVisible) {
         val convertCurrencySheetState = rememberModalBottomSheetState(
             skipPartiallyExpanded = true
@@ -130,17 +131,15 @@ fun CurrencyScreen(
         )
     }
 
-    val currencyChartSheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true
-    )
     if (state.isChartModalVisible) {
+        val currencyChartSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ChartModal(
             sheetState = currencyChartSheetState,
             onDismiss = { onAction(CurrencyAction.OnToggleChartModalDismiss) },
             currencies = state.selectedCurrencyDays,
             chartCurrencies = state.selectedChartCurrencies,
             selectedCurrency = state.selectedDetailCurrency,
-            isLoading = state.isLoading
+            isLoading = state.isChartLoading
         )
     }
 
@@ -181,10 +180,7 @@ fun CurrencyScreen(
         }
     }
 
-    val topAppBarState = rememberTopAppBarState()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
-        state = topAppBarState
-    )
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         snackbarHost = {
             SnackbarHost(
@@ -224,7 +220,7 @@ fun CurrencyScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Info,
-                            contentDescription = "currency source info"
+                            contentDescription = stringResource(R.string.cd_currency_source_info)
                         )
                     }
                 },
@@ -244,7 +240,6 @@ fun CurrencyScreen(
                         .fillMaxSize()
                         .nestedScroll(scrollBehavior.nestedScrollConnection)
                         .padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.Center
                 ) {
                     itemsIndexed (
                         items = state.currencies,

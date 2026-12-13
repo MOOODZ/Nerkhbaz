@@ -20,5 +20,5 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
--dontwarn javax.**
--dontwarn org.**
+-dontwarn org.slf4j.**
+-dontwarn java.lang.management.**

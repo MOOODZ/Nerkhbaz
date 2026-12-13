@@ -60,7 +60,7 @@ fun SourceModal(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = stringResource(R.string.currency_source),
+                            text = stringResource(R.string.source_site_button),
                             textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.titleLarge
                         )

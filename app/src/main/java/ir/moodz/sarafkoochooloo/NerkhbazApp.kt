@@ -20,9 +20,7 @@ class NerkhbazApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        if (BuildConfig.DEBUG){
-            Timber.plant(Timber.DebugTree())
-        }
+        Timber.plant(Timber.DebugTree())
         startKoin {
             androidContext(this@NerkhbazApp)
             androidLogger()

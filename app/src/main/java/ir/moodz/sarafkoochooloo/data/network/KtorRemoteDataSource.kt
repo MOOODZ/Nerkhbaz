@@ -4,9 +4,11 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.url
+import io.ktor.http.ContentType
 import io.ktor.http.appendPathSegments
+import io.ktor.http.contentType
 import ir.moodz.sarafkoochooloo.data.mapper.asDomain
-import ir.moodz.sarafkoochooloo.domain.mapper.toCurrency
+import ir.moodz.sarafkoochooloo.data.mapper.toCurrencyOrNull
 import ir.moodz.sarafkoochooloo.data.network.model.CheckUpdateResponseDto
 import ir.moodz.sarafkoochooloo.data.network.model.PriceDto
 import ir.moodz.sarafkoochooloo.data.network.util.constructRoute
@@ -27,18 +29,19 @@ class KtorRemoteDataSource(
             httpClient.get {
                 url(constructRoute("/api/v1/nerkhbaz/currencies"))
             }
-        }.map { it.map { it.toCurrency() } }
+        }.map { list -> list.mapNotNull { it.toCurrencyOrNull() } }
     }
 
     override suspend fun getCurrencyInfoByDays(currencyTitle: String): Result<List<Currency>, DataError.Network> {
         return safeCall<List<PriceDto>> {
             httpClient.post {
-                url{
+                contentType(ContentType.Application.FormUrlEncoded)
+                url {
                     url(constructRoute("/api/v1/nerkhbaz/currencies"))
                     appendPathSegments(currencyTitle)
                 }
             }
-        }.map { it.map { it.toCurrency() } }
+        }.map { list -> list.mapNotNull { it.toCurrencyOrNull() } }
     }
 
     override suspend fun isAppVersionValid(versionCode: Int): Result<CheckUpdate, DataError.Network> {

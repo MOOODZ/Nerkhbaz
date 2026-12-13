@@ -75,11 +75,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import ir.moodz.sarafkoochooloo.R
-import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyInfo
+import ir.moodz.sarafkoochooloo.domain.model.currency.CurrencyInfo
 import ir.moodz.sarafkoochooloo.presentation.currency.CurrencyAction
 import ir.moodz.sarafkoochooloo.presentation.currency.CurrencyState
+import ir.moodz.sarafkoochooloo.presentation.currency.model.stringResId
 import ir.moodz.sarafkoochooloo.presentation.util.DigitsNumber
-import ir.moodz.sarafkoochooloo.presentation.util.rememberCurrencyVisualTransformation
+import ir.moodz.sarafkoochooloo.presentation.util.CurrencyVisualTransformation
 import ir.moodz.sarafkoochooloo.theme.NerkhbazTheme
 
 @Composable
@@ -156,7 +157,7 @@ fun ConvertModal(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
-                                    contentDescription = "Close"
+                                    contentDescription = stringResource(R.string.cd_close)
                                 )
                             }
                         }
@@ -242,8 +243,11 @@ fun ConvertModal(
 
                     Spacer(Modifier.height(4.dp))
 
+                    val amountInWords = remember(state.destinationCurrencyAmount) {
+                        DigitsNumber.numberToWords(state.destinationCurrencyAmount)
+                    }
                     Text(
-                        text = DigitsNumber.numberToWords(state.destinationCurrencyAmount),
+                        text = amountInWords,
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -269,11 +273,9 @@ private fun SelectCurrencyModal(
     val itemHalfHeight = LocalDensity.current.run { itemHeight.toPx() / 2f }
     val scrollState = rememberLazyListState(0)
     var lastSelectedIndex by remember { mutableIntStateOf(0) }
-    var itemsState by remember { mutableStateOf(currencies) }
 
     LaunchedEffect(currencies) {
-        var targetIndex = currencies.indexOf(initialCurrency)
-        itemsState = currencies
+        val targetIndex = currencies.indexOf(initialCurrency).coerceAtLeast(0)
         lastSelectedIndex = targetIndex
         scrollState.scrollToItem(targetIndex)
     }
@@ -300,7 +302,6 @@ private fun SelectCurrencyModal(
                 }
                 itemsIndexed(currencies) { index, currency ->
                     val isSelected = index == lastSelectedIndex
-                    val item = itemsState[index % itemsState.size]
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
@@ -310,10 +311,10 @@ private fun SelectCurrencyModal(
                                 val y = coordinates.positionInParent().y - itemHalfHeight
                                 val parentHalfHeight =
                                     (coordinates.parentCoordinates?.size?.height ?: 0) / 2f
-                                val isSelected =
-                                    (y > parentHalfHeight - itemHalfHeight && y < parentHalfHeight + itemHalfHeight)
-                                if (isSelected && lastSelectedIndex != index) {
-                                    selectedCurrency = item
+                                val isCentered = y > parentHalfHeight - itemHalfHeight &&
+                                        y < parentHalfHeight + itemHalfHeight
+                                if (isCentered && lastSelectedIndex != index) {
+                                    selectedCurrency = currency
                                     lastSelectedIndex = index
                                 }
                             }, content = {
@@ -407,7 +408,7 @@ private fun CurrencyBox(
                             )
                             Icon(
                                 imageVector = Icons.Default.KeyboardArrowDown,
-                                contentDescription = "$title change"
+                                contentDescription = stringResource(R.string.cd_change_currency, title)
                             )
                         }
                     }
@@ -442,7 +443,7 @@ private fun CurrencyBox(
                             focusedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
                             unfocusedContainerColor = MaterialTheme.colorScheme.tertiaryContainer
                         ),
-                        visualTransformation = rememberCurrencyVisualTransformation()
+                        visualTransformation = CurrencyVisualTransformation
                     )
                 }
             }

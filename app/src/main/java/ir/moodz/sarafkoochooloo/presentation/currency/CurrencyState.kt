@@ -1,7 +1,7 @@
 package ir.moodz.sarafkoochooloo.presentation.currency
 
 import androidx.compose.runtime.Stable
-import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyInfo
+import ir.moodz.sarafkoochooloo.domain.model.currency.CurrencyInfo
 import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyUi
 
 @Stable

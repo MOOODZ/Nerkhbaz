@@ -2,8 +2,9 @@ package ir.moodz.sarafkoochooloo.presentation.util
 
 object DigitsNumber {
     fun numberToWords(number: String): String {
-
-        if (number.isEmpty()) return ""
+        val value = number.toLongOrNull() ?: return ""
+        if (value == 0L) return "صفر"
+        if (value < 0L) return ""
 
         val units = arrayOf(
             "", "یک", "دو", "سه", "چهار", "پنج", "شش", "هفت", "هشت", "نه", "ده",
@@ -42,7 +43,7 @@ object DigitsNumber {
             return parts.joinToString(" و ")
         }
 
-        var num = number.toLong()// / 10
+        var num = value
         var chunkIndex = 0
         val words = mutableListOf<String>()
 

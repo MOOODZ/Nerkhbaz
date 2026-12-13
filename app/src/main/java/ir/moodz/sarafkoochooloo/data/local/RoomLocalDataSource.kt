@@ -2,9 +2,9 @@ package ir.moodz.sarafkoochooloo.data.local
 
 import android.database.sqlite.SQLiteFullException
 import ir.moodz.sarafkoochooloo.data.local.dao.CurrencyDao
-import ir.moodz.sarafkoochooloo.domain.mapper.toCurrency
-import ir.moodz.sarafkoochooloo.domain.mapper.toCurrencyEntity
+import ir.moodz.sarafkoochooloo.data.mapper.toCurrencyEntity
 import ir.moodz.sarafkoochooloo.domain.local.LocalDataSource
+import ir.moodz.sarafkoochooloo.data.mapper.toCurrencyOrNull
 import ir.moodz.sarafkoochooloo.domain.model.currency.Currency
 import ir.moodz.sarafkoochooloo.domain.util.DataError
 import ir.moodz.sarafkoochooloo.domain.util.Result
@@ -14,12 +14,11 @@ import timber.log.Timber
 
 class RoomLocalDataSource(
     private val currencyDao: CurrencyDao
-) : LocalDataSource  {
-    override fun getCurrencies(): Flow<List<Currency>> {
-        return currencyDao.getCurrencies().map { entities ->
-            entities.map { it.toCurrency() }
-        }
-    }
+) : LocalDataSource {
+
+    override fun getCurrencies(): Flow<List<Currency>> =
+        currencyDao.getCurrencies().map { entities -> entities.mapNotNull { it.toCurrencyOrNull() } }
+
 
     override suspend fun deleteCurrencies() {
         currencyDao.deleteCurrencies()
@@ -29,7 +28,7 @@ class RoomLocalDataSource(
         return try {
             val currencyEntities = currencies.map { it.toCurrencyEntity() }
             currencyDao.insertCurrencies(currencyEntities)
-            Result.Success(currencyEntities.map { it.toCurrency() })
+            Result.Success(currencies)
         } catch (e: SQLiteFullException){
             Timber.e(e)
             Result.Error(DataError.Local.DISK_FULL)
@@ -43,7 +42,7 @@ class RoomLocalDataSource(
         return try {
             val currencyEntities = currencies.map { it.toCurrencyEntity() }
             currencyDao.upsertCurrencies(currencyEntities)
-            Result.Success(currencyEntities.map { it.toCurrency() })
+            Result.Success(currencies)
         } catch (e: SQLiteFullException){
             Timber.e(e)
             Result.Error(DataError.Local.DISK_FULL)
