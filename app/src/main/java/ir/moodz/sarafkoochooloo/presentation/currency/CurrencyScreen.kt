@@ -53,8 +53,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -180,8 +183,9 @@ fun CurrencyScreen(
         }
     }
 
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         snackbarHost = {
             SnackbarHost(
                 hostState = snackbarHostState
@@ -237,6 +241,7 @@ fun CurrencyScreen(
                     state = lazyListState,
                     contentPadding = innerPadding,
                     modifier = Modifier
+                        .testTag(if (state.currencies.isNotEmpty()) "currency_list_populated" else "currency_list_empty")
                         .fillMaxSize()
                         .nestedScroll(scrollBehavior.nestedScrollConnection)
                         .padding(horizontal = 16.dp),
@@ -271,7 +276,7 @@ fun CurrencyScreen(
                         contentColor = Color.Black,
                         containerColor = MaterialTheme.colorScheme.primary
                     ),
-                    modifier = Modifier.size(64.dp),
+                    modifier = Modifier.testTag("currency_converter_open").size(64.dp),
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_exchange),
