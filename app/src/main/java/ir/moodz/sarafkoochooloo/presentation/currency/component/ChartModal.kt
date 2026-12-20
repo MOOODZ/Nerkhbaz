@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Paid
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -73,7 +72,6 @@ import ir.moodz.sarafkoochooloo.R
 import ir.moodz.sarafkoochooloo.domain.model.currency.CurrencyInfo
 import ir.moodz.sarafkoochooloo.presentation.currency.mock.Currencies
 import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyUi
-import ir.moodz.sarafkoochooloo.presentation.currency.model.iconResId
 import ir.moodz.sarafkoochooloo.presentation.currency.model.stringResId
 import ir.moodz.sarafkoochooloo.presentation.util.toThousandSeparator
 import ir.moodz.sarafkoochooloo.theme.ChartGreenDark
@@ -89,6 +87,7 @@ fun ChartModal(
     chartCurrencies: List<CurrencyUi> = emptyList(),
     selectedCurrency: CurrencyUi?,
     isLoading: Boolean = false,
+    onConvertClick: (CurrencyInfo) -> Unit = {},
 ) {
     ModalBottomSheet(
         sheetState = sheetState,
@@ -102,7 +101,8 @@ fun ChartModal(
             chartCurrencies = chartCurrencies,
             selectedCurrency = selectedCurrency,
             isLoading = isLoading,
-            onDismiss = onDismiss
+            onDismiss = onDismiss,
+            onConvertClick = onConvertClick
         )
     }
 }
@@ -114,7 +114,8 @@ private fun Content(
     chartCurrencies: List<CurrencyUi> = emptyList(),
     selectedCurrency: CurrencyUi?,
     isLoading: Boolean = false,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onConvertClick: (CurrencyInfo) -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -134,21 +135,10 @@ private fun Content(
                                         style = MaterialTheme.typography.titleLarge
                                     )
                                     Spacer(Modifier.width(8.dp))
-                                    if (selectedCurrency.info.iconResId != null) {
-                                        Icon(
-                                            painter = painterResource(id = selectedCurrency.info.iconResId!!),
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                                            modifier = Modifier.size(25.dp)
-                                        )
-                                    } else {
-                                        Icon(
-                                            imageVector = Icons.Default.Paid,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                                            modifier = Modifier.size(25.dp)
-                                        )
-                                    }
+                                    CurrencyIcon(
+                                        info = selectedCurrency.info,
+                                        modifier = Modifier.size(25.dp)
+                                    )
                                 }
                                 Text(
                                     text = stringResource(
@@ -164,14 +154,19 @@ private fun Content(
                         containerColor = MaterialTheme.colorScheme.background
                     ),
                     navigationIcon = {
-                        IconButton(
-                            onClick = { onDismiss() },
-                            modifier = Modifier.padding(16.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = stringResource(R.string.cd_close)
-                            )
+                        Row {
+                            IconButton(onClick = onDismiss) {
+                                Icon(Icons.Default.Close, stringResource(R.string.cd_close))
+                            }
+                            if (selectedCurrency != null) {
+                                IconButton(onClick = { onConvertClick(selectedCurrency.info) }) {
+                                    Icon(
+                                        painterResource(R.drawable.ic_exchange),
+                                        stringResource(R.string.converter_from_chart),
+                                        Modifier.size(24.dp)
+                                    )
+                                }
+                            }
                         }
                     }
                 )

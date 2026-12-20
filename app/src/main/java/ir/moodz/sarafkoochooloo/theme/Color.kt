@@ -3,7 +3,7 @@ package ir.moodz.sarafkoochooloo.theme
 import androidx.compose.ui.graphics.Color
 
 val DarkPrimaryColor = Color(0xFFCDF040)
-val LightPrimaryColor =  Color(0xFFBCE83A)
+val LightPrimaryColor = Color(0xFF45651A)
 
 val LightGrayColor = Color(0xFF1D1D21)
 val LighterGrayColor = Color(0xFF333333)

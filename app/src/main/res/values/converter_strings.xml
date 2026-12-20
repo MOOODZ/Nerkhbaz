@@ -1,0 +1,13 @@
+<resources>
+    <string name="converter_choose_currency">انتخاب ارز</string>
+    <string name="converter_search">جست‌وجوی نام یا نماد ارز</string>
+    <string name="converter_no_results">ارزی پیدا نشد</string>
+    <string name="converter_copy_label">نتیجه تبدیل</string>
+    <string name="converter_from_chart">تبدیل این ارز</string>
+    <string name="converter_swap">جابه‌جایی ارز مبدا و مقصد</string>
+    <string name="calculator_zero">تقسیم بر صفر ممکن نیست</string>
+    <string name="calculator_large">عدد بیش از حد بزرگ است</string>
+    <string name="calculator_clear">پاک کردن</string>
+    <string name="calculator_copy_amount">کپی مبلغ</string>
+    <string name="calculator_delete">حذف رقم آخر</string>
+</resources>

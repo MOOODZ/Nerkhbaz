@@ -15,10 +15,12 @@ class FakeCurrenciesRepository : CurrenciesRepository {
     val currencies = MutableStateFlow<List<Currency>>(emptyList())
     var fetchResult: Result<Unit, DataError> = Result.Success(Unit)
     var fetchCalls = 0
+    var pendingFetch: kotlinx.coroutines.CompletableDeferred<Unit>? = null
 
     override fun getCurrencies(): Flow<List<Currency>> = currencies
     override suspend fun fetchCurrencies(): Result<Unit, DataError> {
         fetchCalls++
+        pendingFetch?.await()
         return fetchResult
     }
     override suspend fun getCurrenciesByDays(currencyTitle: String): Result<List<Currency>, DataError> =

@@ -1,0 +1,9 @@
+<!-- Original simplified monochrome flag, matching ic_usa. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+  <path android:fillColor="@android:color/transparent" android:strokeColor="#FF000000" android:strokeWidth="1.2" android:strokeLineJoin="round" android:strokeLineCap="round" android:pathData="M3,7h26v18h-26z" />
+  <path android:fillColor="#FF000000" android:pathData="M3,7h5v18h-5z" />
+  <path android:fillColor="#FF000000" android:pathData="M24,7h5v18h-5z" />
+  <path android:fillColor="#FF000000" android:pathData="M16,10l1.4,3l1.4,-1l-.4,3l2.6,-1l-.5,2l1.5,.6l-3.3,3l.5,1.4l-2.7,-.4V23h-1v-3.4l-2.7,.4l.5,-1.4l-3.3,-3l1.5,-.6l-.5,-2l2.6,1l-.4,-3l1.4,1z" />
+</vector>

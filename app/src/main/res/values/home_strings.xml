@@ -1,0 +1,26 @@
+<resources>
+    <string name="home_subtitle">ارز، طلا و سکه؛ ساده و روشن</string>
+    <string name="home_search">جست‌وجوی نام یا نماد</string>
+    <string name="home_clear_search">پاک کردن جست‌وجو</string>
+    <string name="home_all">همه</string>
+    <string name="home_currencies">ارزها</string>
+    <string name="home_gold">طلا</string>
+    <string name="home_silver">نقره</string>
+    <string name="home_coins">سکه</string>
+    <string name="home_cached">نرخ‌های ذخیره‌شده</string>
+    <string name="home_last_refresh">آخرین به‌روزرسانی: &#x2066;%1$s&#x2069;</string>
+    <string name="home_refreshing">در حال دریافت نرخ‌ها…</string>
+    <string name="home_refresh">تازه‌سازی نرخ‌ها</string>
+    <string name="home_retry">تلاش دوباره</string>
+    <string name="home_refresh_failed">دریافت نرخ‌ها انجام نشد</string>
+    <string name="home_cached_hint">نرخ‌های قبلی نمایش داده می‌شوند؛ ممکن است تغییر کرده باشند.</string>
+    <string name="home_loading_hint">لطفاً چند لحظه صبر کنید</string>
+    <string name="home_empty_title">هنوز نرخی دریافت نشده</string>
+    <string name="home_empty_hint">برای دریافت نرخ‌های بازار، تازه‌سازی کنید.</string>
+    <string name="home_no_results">نرخی با این مشخصات پیدا نشد</string>
+    <string name="home_no_results_hint">نام دیگری جست‌وجو کنید یا فیلتر را تغییر دهید.</string>
+    <string name="home_reset_filters">پاک کردن فیلترها</string>
+    <string name="home_open_chart">نمایش نمودار %s</string>
+    <string name="home_unit">تومان</string>
+    <string name="preferences_save_failed">ذخیرهٔ تنظیمات انجام نشد؛ دوباره تلاش کنید.</string>
+</resources>

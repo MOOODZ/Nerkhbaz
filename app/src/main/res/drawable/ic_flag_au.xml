@@ -1,0 +1,13 @@
+<!-- Original simplified monochrome flag, matching ic_usa. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+  <path android:fillColor="@android:color/transparent" android:strokeColor="#FF000000" android:strokeWidth="1.2" android:strokeLineJoin="round" android:strokeLineCap="round" android:pathData="M3,7h26v18h-26z" />
+  <path android:fillColor="@android:color/transparent" android:strokeColor="#FF000000" android:strokeWidth="0.8" android:strokeLineJoin="round" android:strokeLineCap="round" android:pathData="M3,7l11,8M14,7L3,15M8.5,7v8M3,11h11M14,7v9H3" />
+  <path android:fillColor="#FF000000" android:pathData="M9.000,18.300L9.504,19.954L11.111,19.317L10.132,20.742L11.632,21.601L9.908,21.724L10.171,23.433L9.000,22.161L7.829,23.433L8.092,21.724L6.368,21.601L7.868,20.742L6.889,19.317L8.496,19.954z" />
+  <path android:fillColor="#FF000000" android:pathData="M23.000,9.400L23.299,10.380L24.251,10.002L23.671,10.847L24.560,11.356L23.538,11.429L23.694,12.442L23.000,11.688L22.306,12.442L22.462,11.429L21.440,11.356L22.329,10.847L21.749,10.002L22.701,10.380z" />
+  <path android:fillColor="#FF000000" android:pathData="M19.000,15.700L19.243,16.496L20.016,16.189L19.545,16.876L20.267,17.289L19.437,17.349L19.564,18.171L19.000,17.559L18.436,18.171L18.563,17.349L17.733,17.289L18.455,16.876L17.984,16.189L18.757,16.496z" />
+  <path android:fillColor="#FF000000" android:pathData="M26.000,14.700L26.243,15.496L27.016,15.189L26.545,15.876L27.267,16.289L26.437,16.349L26.564,17.171L26.000,16.559L25.436,17.171L25.563,16.349L24.733,16.289L25.455,15.876L24.984,15.189L25.757,15.496z" />
+  <path android:fillColor="#FF000000" android:pathData="M23.000,20.400L23.299,21.380L24.251,21.002L23.671,21.847L24.560,22.356L23.538,22.429L23.694,23.442L23.000,22.688L22.306,23.442L22.462,22.429L21.440,22.356L22.329,21.847L21.749,21.002L22.701,21.380z" />
+  <path android:fillColor="#FF000000" android:pathData="M24.500,17.800L24.677,18.256L25.166,18.284L24.786,18.593L24.911,19.066L24.500,18.801L24.089,19.066L24.214,18.593L23.834,18.284L24.323,18.256z" />
+</vector>
