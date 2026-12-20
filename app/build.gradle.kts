@@ -8,36 +8,40 @@ plugins {
     alias(libs.plugins.room)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotzilla)
+    alias(libs.plugins.baselineprofile)
 }
 
 android {
     namespace = "ir.moodz.sarafkoochooloo"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "ir.moodz.sarafkoochooloo"
         minSdk = 26
         targetSdk = 37
-        versionCode = 15
-        versionName = "1.0.11"
+        versionCode = 16
+        versionName = "1.0.12"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    val keystorePropertiesFile = rootProject.file("local.properties")
-    val keystoreProperties = Properties()
-
-    keystoreProperties.load(keystorePropertiesFile.inputStream())
+    val localProps = Properties().apply {
+        rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
+    }
 
     buildTypes {
-//        signingConfigs {
-//            create("bazaar-release-config") {
-//                storeFile = file(keystoreProperties["BAZAAR-KEYSTORE_FILE"] as String)
-//                storePassword = keystoreProperties["BAZAAR-KEYSTORE_PASSWORD"] as String
-//                keyAlias = keystoreProperties["BAZAAR-KEY_ALIAS"] as String
-//                keyPassword = keystoreProperties["BAZAAR-KEY_PASSWORD"] as String
-//            }
-//        }
+        signingConfigs {
+            create("bazaar-release-config") {
+                storeFile = file(localProps["BAZAAR-KEYSTORE_FILE"] as String)
+                storePassword = localProps["BAZAAR-KEYSTORE_PASSWORD"] as String
+                keyAlias = localProps["BAZAAR-KEY_ALIAS"] as String
+                keyPassword = localProps["BAZAAR-KEY_PASSWORD"] as String
+            }
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -45,7 +49,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-//            signingConfig = signingConfigs.getByName("bazaar-release-config")
+            signingConfig = signingConfigs.getByName("bazaar-release-config")
         }
     }
     compileOptions {
@@ -61,6 +65,13 @@ android {
 
 }
 
+composeCompiler {
+    if (project.findProperty("composeReports") == "true") {
+        reportsDestination = layout.buildDirectory.dir("compose_compiler")
+        metricsDestination = layout.buildDirectory.dir("compose_compiler")
+    }
+}
+
 kotzilla {
     composeInstrumentation = true
     displayLogs = true
@@ -70,7 +81,6 @@ kotlin {
     jvmToolchain(17)
     compilerOptions {
         jvmTarget = JvmTarget.JVM_11
-        freeCompilerArgs = listOf("-XXLanguage:+PropertyParamAnnotationDefaultTargetMode")
     }
 }
 
@@ -87,6 +97,7 @@ dependencies {
     // Compose
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.profileinstaller)
     implementation(libs.navigation.compose)
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
@@ -102,6 +113,7 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
+    "baselineProfile"(project(":baselineprofile"))
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 
@@ -121,5 +133,8 @@ dependencies {
 
     // Kotzilla
     implementation(libs.kotzilla.sdk.compose)
+
+    testImplementation(libs.turbine)
+    testImplementation(libs.kotlinx.coroutines.test)
 
 }

@@ -1,44 +1,37 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package ir.moodz.sarafkoochooloo.presentation.currency
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.core.text.isDigitsOnly
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ir.moodz.sarafkoochooloo.BuildConfig
 import ir.moodz.sarafkoochooloo.R
 import ir.moodz.sarafkoochooloo.domain.mapper.DateMapper
 import ir.moodz.sarafkoochooloo.domain.model.currency.Currency
-import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyInfo
-import ir.moodz.sarafkoochooloo.domain.remote.RemoteDataSource
+import ir.moodz.sarafkoochooloo.domain.model.currency.CurrencyInfo
 import ir.moodz.sarafkoochooloo.domain.repository.CurrenciesRepository
 import ir.moodz.sarafkoochooloo.domain.util.CurrencyConverter
-import ir.moodz.sarafkoochooloo.domain.util.UiText
-import ir.moodz.sarafkoochooloo.domain.util.asUiText
 import ir.moodz.sarafkoochooloo.domain.util.onError
 import ir.moodz.sarafkoochooloo.domain.util.onSuccess
-import ir.moodz.sarafkoochooloo.navigation.Destination
-import ir.moodz.sarafkoochooloo.navigation.Navigator
 import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyUi
 import ir.moodz.sarafkoochooloo.presentation.currency.model.asUi
+import ir.moodz.sarafkoochooloo.presentation.util.UiText
+import ir.moodz.sarafkoochooloo.presentation.util.asUiText
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
-class CurrencyViewModel(
-    private val repository: CurrenciesRepository,
-    private val navigator: Navigator,
-    private val remoteDataSource: RemoteDataSource
-) : ViewModel() {
+class CurrencyViewModel(private val repository: CurrenciesRepository) : ViewModel() {
 
     private val _events = Channel<CurrencyEvent>()
     val events = _events.receiveAsFlow()
@@ -53,8 +46,7 @@ class CurrencyViewModel(
             fetchCurrencies()
             if (!hasLoadedInitialData) {
                 checkAppVersionValidationForUpdate()
-                getMainCurrencies()
-                getCurrenciesWithToman()
+                observeCurrencies()
                 hasLoadedInitialData = true
             }
         }
@@ -70,11 +62,7 @@ class CurrencyViewModel(
             CurrencyAction.OnPullDownRefresh -> fetchCurrencies()
 
             CurrencyAction.OnToggleConvertCurrencyModal -> {
-                _state.update {
-                    it.copy(
-                        isConvertCurrencyModalVisible = !state.value.isConvertCurrencyModalVisible
-                    )
-                }
+                _state.update { it.copy(isConvertCurrencyModalVisible = !it.isConvertCurrencyModalVisible) }
                 clearDestinationCurrencyModalState()
             }
 
@@ -100,21 +88,11 @@ class CurrencyViewModel(
             }
 
             CurrencyAction.OnToggleDestinationCurrencyModal -> {
-                _state.update {
-                    it.copy(
-                        isDestinationCurrencyModalVisible =
-                            !state.value.isDestinationCurrencyModalVisible
-                    )
-                }
+                _state.update { it.copy(isDestinationCurrencyModalVisible = !it.isDestinationCurrencyModalVisible) }
             }
 
             CurrencyAction.OnToggleStartingCurrencyModal -> {
-                _state.update {
-                    it.copy(
-                        isStartingCurrencyModalVisible =
-                            !state.value.isStartingCurrencyModalVisible
-                    )
-                }
+                _state.update { it.copy(isStartingCurrencyModalVisible = !it.isStartingCurrencyModalVisible) }
             }
 
             is CurrencyAction.OnCurrencyChartClick -> getCurrenciesByDays(action.currency)
@@ -132,14 +110,14 @@ class CurrencyViewModel(
             }
 
             CurrencyAction.OnToggleCurrencySourceInfoModal -> {
-                _state.update { it.copy(isSourceModalVisible = !state.value.isSourceModalVisible) }
+                _state.update { it.copy(isSourceModalVisible = !it.isSourceModalVisible) }
             }
         }
     }
 
     private fun checkAppVersionValidationForUpdate() {
         viewModelScope.launch {
-            remoteDataSource.isAppVersionValid(
+            repository.checkAppVersion(
                 versionCode = BuildConfig.VERSION_CODE
             )
                 .onSuccess { result ->
@@ -148,52 +126,35 @@ class CurrencyViewModel(
                         updateUrl = result.updateUrl
                     ) }
                 }
-                .onError {
-                    // TODO : Handle update error
-                }
+                .onError { Timber.w("Update check failed: $it") }
         }
     }
 
-    private fun getMainCurrencies() {
-        repository.getCurrencies()
-            .onEach { currencies ->
-                _state.update { currencyState ->
-                    currencyState.copy(
-                        currencies = currencies
-                            .map { it.asUi() }
-//                            .sortedBy { it.info.id }
-                    )
-                }
-            }.launchIn(viewModelScope)
-    }
+    private class CurrencyLists(
+        val main: List<CurrencyUi>,
+        val withToman: List<CurrencyUi>
+    )
 
-    private fun getCurrenciesWithToman() {
+    private fun observeCurrencies() {
         repository.getCurrencies()
-            .onEach { currencies ->
-                // Added Toman as our default currency in order to convert
-                // with different sorting for converting
-                val currenciesWithToman = currencies.toMutableList()
-                    .apply {
-                       add(
-                            Currency(
-                                info = CurrencyInfo.TOMAN,
-                                price = 1,
-                                date = ""
-                            )
+            .map { currencies ->
+                CurrencyLists(
+                    main = currencies.map { it.asUi() },
+                    withToman = (currencies + Currency(CurrencyInfo.TOMAN, price = 1, date = ""))
+                        .sortedWith(
+                            compareByDescending<Currency> { it.info.type }.thenBy { it.info.id }
                         )
-                        sortedWith(
-                            compareByDescending<Currency> { it.info.type }
-                                .thenBy { it.info.id }
-                        )
-                    }
-                    .map { it.asUi() }
-                    .toList()
-
-                _state.update { currencyState ->
-                    currencyState.copy(
-                        currenciesWithToman = currenciesWithToman,
-                        currencyIds = currenciesWithToman.map { it.info.id }
-                    )
+                        .map { it.asUi() }
+                )
+            }
+            .flowOn(Dispatchers.Default)
+            .onEach { lists ->
+                _state.update {
+                    val ids = lists.withToman.map { c -> c.info.id }
+                    it.copy(
+                        currencies = lists.main,
+                        currenciesWithToman = lists.withToman,
+                        currencyIds = if (it.currencyIds == ids) it.currencyIds else ids                    )
                 }
             }
             .launchIn(viewModelScope)
@@ -264,32 +225,26 @@ class CurrencyViewModel(
     }
 
     private fun isStartingCurrencyValid(amount: String): Boolean {
-        if (amount.startsWith("0")) {
-            return false
-        }
-        if (!amount.isDigitsOnly()) {
-            return false
-        }
-        if (amount.length >= 12) {
-            return false
-        }
+        if (amount.startsWith("0")) return false
+        if (!amount.all { it in '0'..'9' }) return false
+        if (amount.length >= 12) return false
         return true
     }
 
     private fun calculateDestinationCurrency(
         startingAmount: String = state.value.startingCurrencyAmount
     ) {
-
+        val current = _state.value
         if (startingAmount.isBlank()) {
             _state.update { it.copy(destinationCurrencyAmount = "") }
             return
         }
 
-        val startingCurrencyRate = state.value.currenciesWithToman
-            .find { it.info.id == state.value.startingCurrencyId }?.price ?: return
+        val startingCurrencyRate = current.currenciesWithToman
+            .find { it.info.id == current.startingCurrencyId }?.price ?: return
 
-        val targetCurrencyRate = state.value.currenciesWithToman
-            .find { it.info.id == state.value.targetCurrencyId }?.price ?: return
+        val targetCurrencyRate = current.currenciesWithToman
+            .find { it.info.id == current.targetCurrencyId }?.price ?: return
 
         val calculatedAmount =
             CurrencyConverter.calculate(
@@ -308,17 +263,11 @@ class CurrencyViewModel(
     private fun swapSelectedCurrencies() {
         _state.update {
             it.copy(
-                startingCurrencyId = state.value.targetCurrencyId,
-                targetCurrencyId = state.value.startingCurrencyId,
-                destinationCurrencyAmount = state.value.startingCurrencyAmount,
-                startingCurrencyAmount = state.value.destinationCurrencyAmount
+                startingCurrencyId = it.targetCurrencyId,
+                targetCurrencyId = it.startingCurrencyId,
+                destinationCurrencyAmount = it.startingCurrencyAmount,
+                startingCurrencyAmount = it.destinationCurrencyAmount
             )
-        }
-    }
-
-    private fun navigateToConvertScreen() {
-        viewModelScope.launch {
-            navigator.navigateTo(Destination.Convert)
         }
     }
 

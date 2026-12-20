@@ -1,4 +1,4 @@
-package ir.moodz.sarafkoochooloo.domain.util
+package ir.moodz.sarafkoochooloo.presentation.util
 
 import android.content.Context
 import androidx.annotation.StringRes
@@ -8,7 +8,7 @@ import androidx.compose.ui.res.stringResource
 sealed interface UiText {
     data class DynamicString(val value: String): UiText
     class StringResource(
-        @StringRes val id: Int,
+        @param:StringRes val id: Int,
         val args: Array<Any> = arrayOf()
     ): UiText
 

@@ -20,14 +20,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ir.moodz.sarafkoochooloo.R
-import ir.moodz.sarafkoochooloo.domain.model.currency.Currency
-import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyInfo
+import ir.moodz.sarafkoochooloo.domain.model.currency.CurrencyInfo
 import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyUi
+import ir.moodz.sarafkoochooloo.presentation.currency.model.iconResId
+import ir.moodz.sarafkoochooloo.presentation.currency.model.stringResId
 import ir.moodz.sarafkoochooloo.presentation.util.toThousandSeparator
 import ir.moodz.sarafkoochooloo.theme.NerkhbazTheme
 
@@ -38,7 +38,7 @@ fun CurrencyItem(
     onClick: () -> Unit
 ) {
     val animatedCurrentPrice by animateIntAsState(
-        targetValue = currency.price.toInt(),
+        targetValue = currency.price.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
         animationSpec = tween(durationMillis = 1000)
     )
     ListItem(
@@ -71,15 +71,10 @@ fun CurrencyItem(
                 contentAlignment = Alignment.Center,
                 content = {
                     if (currency.info.iconResId != null) {
-                        Icon(
-                            painter = painterResource(id = currency.info.iconResId),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                        CurrencyIcon(
+                            info = currency.info,
                             modifier = Modifier
-                                .padding(
-                                    vertical = 12.dp,
-                                    horizontal = 16.dp
-                                )
+                                .padding(vertical = 12.dp, horizontal = 16.dp)
                                 .size(25.dp)
                         )
                     } else {

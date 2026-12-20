@@ -21,5 +21,5 @@ interface CurrencyDao {
     fun getCurrencies(): Flow<List<CurrencyEntity>>
 
     @Query("DELETE FROM currencies")
-    fun deleteCurrencies()
+    suspend fun deleteCurrencies()
 }

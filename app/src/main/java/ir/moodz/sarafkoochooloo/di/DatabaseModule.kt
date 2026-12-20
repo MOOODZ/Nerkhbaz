@@ -14,8 +14,7 @@ val databaseModule = module {
             NerkhbazDatabase::class.java,
             "nerkhbaz_db"
         )
-            .addMigrations(MIGRATION_1_2)
-            .addMigrations(MIGRATION_2_3)
+            .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
     }
     single { get<NerkhbazDatabase>().currencyDao }

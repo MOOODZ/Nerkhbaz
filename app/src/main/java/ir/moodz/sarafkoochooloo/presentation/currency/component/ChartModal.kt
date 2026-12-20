@@ -3,11 +3,9 @@
 package ir.moodz.sarafkoochooloo.presentation.currency.component
 
 import android.content.res.Configuration
-import android.graphics.PathMeasure
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,13 +48,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.asAndroidPath
-import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -72,10 +70,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastForEachIndexed
 import ir.moodz.sarafkoochooloo.R
-import ir.moodz.sarafkoochooloo.domain.model.currency.Currency
-import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyInfo
+import ir.moodz.sarafkoochooloo.domain.model.currency.CurrencyInfo
 import ir.moodz.sarafkoochooloo.presentation.currency.mock.Currencies
 import ir.moodz.sarafkoochooloo.presentation.currency.model.CurrencyUi
+import ir.moodz.sarafkoochooloo.presentation.currency.model.iconResId
+import ir.moodz.sarafkoochooloo.presentation.currency.model.stringResId
 import ir.moodz.sarafkoochooloo.presentation.util.toThousandSeparator
 import ir.moodz.sarafkoochooloo.theme.ChartGreenDark
 import ir.moodz.sarafkoochooloo.theme.ChartGreenLight
@@ -137,7 +136,7 @@ private fun Content(
                                     Spacer(Modifier.width(8.dp))
                                     if (selectedCurrency.info.iconResId != null) {
                                         Icon(
-                                            painter = painterResource(id = selectedCurrency.info.iconResId),
+                                            painter = painterResource(id = selectedCurrency.info.iconResId!!),
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.onTertiaryContainer,
                                             modifier = Modifier.size(25.dp)
@@ -171,7 +170,7 @@ private fun Content(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "Close"
+                                contentDescription = stringResource(R.string.cd_close)
                             )
                         }
                     }
@@ -322,103 +321,71 @@ private fun ChartCanvas(
         }
     }
 
-    Canvas(modifier = modifier) {
-        val height = (size.height - xLabels[0].size.height) - 20f
-        val spacing = height * 0.30f
-        val spacePerDay = (size.width - spacing) / (chartCurrencies.size - 1)
+    Box(
+        modifier = modifier.drawWithCache {
+            if (chartCurrencies.size < 2 || xLabels.isEmpty()) {
+                return@drawWithCache onDrawBehind { }
+            }
 
-        // X-axis labels
-        xLabels.forEachIndexed { index, layout ->
-            drawText(
-                textLayoutResult = layout,
-                topLeft = Offset(
-                    x = spacing + index * spacePerDay - layout.size.width / 2f,
+            val height = (size.height - xLabels[0].size.height) - 20f
+            val spacing = height * 0.30f
+            val spacePerDay = (size.width - spacing) / (chartCurrencies.size - 1)
+            val range = (upperValue - lowerValue).takeIf { it != 0f } ?: 1f
+
+            val xOffsets = xLabels.mapIndexed { i, layout ->
+                Offset(
+                    x = spacing + i * spacePerDay - layout.size.width / 2f,
                     y = size.height - layout.size.height.toFloat()
                 )
-            )
-        }
-
-        // Y-axis labels
-        val range = (upperValue - lowerValue).takeIf { it != 0f } ?: 1f
-        (yLabels).forEachIndexed { index, price ->
-            val y = size.height - spacing - (index * (size.height - spacing) / 4f)
-            drawText(
-                textLayoutResult = price,
-                topLeft = Offset(
-                    x = 0f,
-                    y = y - price.size.height / 2f
-                )
-            )
-        }
-
-        val strokePath = Path().apply {
-            chartCurrencies.fastForEachIndexed { index, currency ->
-                val next = chartCurrencies.getOrNull(index + 1) ?: currency
-
-                val x1 = spacing + index * spacePerDay
-                val x2 = spacing + (index + 1) * spacePerDay
-
-                val y1 = height - ((currency.price - lowerValue) / range) * height
-                val y2 = height - ((next.price - lowerValue) / range) * height
-
-                if (index == 0) {
-                    moveTo(x1, y1)
-                }
-
-                quadraticTo(
-                    x1,
-                    y1,
-                    (x1 + x2) / 2f,
-                    (y1 + y2) / 2f
-                )
             }
-        }
+            val yOffsets = yLabels.mapIndexed { i, layout ->
+                val y = size.height - spacing - (i * (size.height - spacing) / 4f)
+                Offset(0f, y - layout.size.height / 2f)
+            }
 
-        val pathMeasure =
-            PathMeasure(strokePath.asAndroidPath(), false)
-        val segment = android.graphics.Path()
-
-        segment.rewind()
-        val stop = pathMeasure.length * progress.value
-        pathMeasure.getSegment(
-            /* startD = */ 0f,
-            /* stopD = */ stop,
-            /* dst = */ segment,
-            /* startWithMoveTo = */ true
-        )
-
-        val pos = FloatArray(2)
-        pathMeasure.getPosTan(
-            /* distance = */ stop,
-            /* pos = */ pos,
-            /* tan = */ null
-        )
-
-        val fillPath = android.graphics.Path(segment).apply {
-            lineTo(pos[0], height)
-            lineTo(spacing, height)
-            close()
-        }
-        drawPath(
-            path = fillPath.asComposePath(),
-            brush = Brush.verticalGradient(
-                colors = listOf(
-                    transparentGraphColor,
-                    Color.Transparent
-                ),
+            val strokePath = Path().apply {
+                chartCurrencies.fastForEachIndexed { index, currency ->
+                    val next = chartCurrencies.getOrNull(index + 1) ?: currency
+                    val x1 = spacing + index * spacePerDay
+                    val x2 = spacing + (index + 1) * spacePerDay
+                    val y1 = height - ((currency.price - lowerValue) / range) * height
+                    val y2 = height - ((next.price - lowerValue) / range) * height
+                    if (index == 0) moveTo(x1, y1)
+                    quadraticTo(x1, y1, (x1 + x2) / 2f, (y1 + y2) / 2f)
+                }
+            }
+            val measure = PathMeasure().apply { setPath(strokePath, false) }
+            val length = measure.length
+            val segment = Path()
+            val fillPath = Path()
+            val fillBrush = Brush.verticalGradient(
+                colors = listOf(transparentGraphColor, Color.Transparent),
                 endY = height
             )
-        )
+            val strokeStyle = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
 
-        drawPath(
-            path = segment.asComposePath(),
-            color = graphColor,
-            style = Stroke(
-                width = 3.dp.toPx(),
-                cap = StrokeCap.Round
-            )
-        )
-    }
+            onDrawBehind {
+                xLabels.forEachIndexed { i, l -> drawText(l, topLeft = xOffsets[i]) }
+                yLabels.forEachIndexed { i, l -> drawText(l, topLeft = yOffsets[i]) }
+
+                val stop = length * progress.value
+                if (stop > 0f) {
+                    segment.rewind()
+                    measure.getSegment(0f, stop, segment, true)
+                    val end = measure.getPosition(stop)
+
+                    fillPath.rewind()
+                    fillPath.addPath(segment)
+                    fillPath.lineTo(end.x, height)
+                    fillPath.lineTo(spacing, height)
+                    fillPath.close()
+
+                    drawPath(fillPath, fillBrush)
+                    drawPath(segment, graphColor, style = strokeStyle)
+                }
+            }
+        }
+    )
 }
 
 @Preview(

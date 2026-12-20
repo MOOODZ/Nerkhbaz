@@ -28,9 +28,7 @@ This is a financial market application that delivers the latest currency exchang
 
 **Ktor:** Handled REST APIs and network data
 
-**Koin:** For dependency injection
-
-**Kotlin Serialization:** Sertization & Desertization Json files
+**Kotlin Serialization:** Serialization & Deserialization JSON files
 
 **Koin:** For dependency injection
 
@@ -42,7 +40,7 @@ This is a financial market application that delivers the latest currency exchang
 
 **Chart:** Used no library, implemented with **Compose Canvas** Tools
 
-**Min SDK:** 24
+**Min SDK:** 26
 
 
 ## 🔧 Features

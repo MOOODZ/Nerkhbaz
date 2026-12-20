@@ -75,4 +75,10 @@
     <string name="silver_999">نقره گرمی</string>
     <string name="no_recod_found">جزییات قیمت یافت نشد</string>
 
+    <string name="source_site_button">شبکه اطلاع رسانی طلا, سکه و ارز</string>
+    <string name="cd_close">بستن</string>
+    <string name="cd_swap_currencies">جابجایی ارزها</string>
+    <string name="cd_currency_source_info">اطلاعات منبع نرخ‌ها</string>
+    <string name="cd_change_currency">تغییر %s</string>
+
 </resources>
